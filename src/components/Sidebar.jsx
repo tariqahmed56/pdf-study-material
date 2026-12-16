@@ -24,11 +24,16 @@ export default function Sidebar() {
 
   const signOut = async () => {
     setSigningOut(true);
-    const { error } = await supabase.auth.signOut();
-    if (error) console.error("Sign out failed:", error);
-    else setUser(null);
-    setSigningOut(false);
-    setIsOpen(false);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setUser(null);
+      setIsOpen(false);
+    } catch (error) {
+      console.error("Sign out failed:", error);
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   return (
