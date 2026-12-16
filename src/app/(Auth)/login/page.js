@@ -12,6 +12,10 @@ const Login = () => {
   const [message, setMessage] = useState('');
   const router = useRouter()
   const handleSignIn = async () => {
+    if (!supabase) {
+      setMessage("Login is temporarily unavailable. The site database configuration is missing.");
+      return;
+    }
 
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
