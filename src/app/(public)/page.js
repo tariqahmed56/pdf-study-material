@@ -1,4 +1,4 @@
-export const revalidate = 180;
+export const dynamic = "force-dynamic";
 
 import WhatWeOffer from "@/components/WhatWeOffer";
 import LatestCards from "@/components/LatestCards";
