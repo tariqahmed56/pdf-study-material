@@ -1,10 +1,10 @@
+export const dynamic = "force-dynamic";
+
 import { fetchMaterials } from "@/app/lib/fetchMaterial";
 import Filters from "@/components/Filters";
 import MaterialCard from "@/components/MaterialCard";
 import { Exams, Grades } from "@/constants";
 import { FileSearch } from "lucide-react";
-
-export const revalidate = 180;
 
 export default async function PastPapersPage({ searchParams }) {
   const params = await searchParams;
