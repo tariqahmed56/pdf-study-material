@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import parse from "html-react-parser";
 import { supabase } from "@/app/lib/supabaseClient";
 import { notFound } from "next/navigation";
