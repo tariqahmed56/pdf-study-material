@@ -18,6 +18,11 @@ export default function BookMark({ pdfId }) {
       return;
     }
 
+    if (!supabase) {
+      toast.error("Favorites are unavailable because the database is not configured.");
+      return;
+    }
+
     setSaving(true);
     try {
       // Check before inserting so this works even when the table has no
