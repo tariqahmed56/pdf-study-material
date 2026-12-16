@@ -4,16 +4,26 @@ import { supabase } from "@/app/lib/supabaseClient";
 import { formatSupabaseDate } from "@/hooks/formatDateFromSupabase";
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
+import DataLoadError from "@/components/DataLoadError";
 
 export default async function ExamInfoPage() {
-  const { data, error } = await supabase
-    .from("EXAM_INFO")
-    .select("id,title,created_at")
-    .order("created_at", { ascending: false });
+  let data = [];
+  let loadError = false;
 
-  if (error) {
-    console.error("Could not load exam information:", error);
-    throw new Error("Exam information could not be loaded. Please refresh and try again.");
+  try {
+    const result = await supabase
+      .from("EXAM_INFO")
+      .select("id,title,created_at")
+      .order("created_at", { ascending: false });
+
+    if (result.error) throw result.error;
+    data = result.data ?? [];
+  } catch (error) {
+    loadError = true;
+    console.error("Could not load exam information:", {
+      message: error instanceof Error ? error.message : String(error),
+      code: error?.code,
+    });
   }
 
   return (
@@ -22,7 +32,7 @@ export default async function ExamInfoPage() {
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Stay informed</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Exam information</h1>
         <p className="mt-2 max-w-2xl text-base text-slate-500">Important announcements, dates, and guidance for upcoming exams.</p>
-        <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {loadError ? <DataLoadError title="Exam information is temporarily unavailable" /> : <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {(data ?? []).map((exam) => (
             <article key={exam.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
               <p className="inline-flex items-center gap-2 text-xs font-medium text-slate-400"><CalendarDays size={14} /> {formatSupabaseDate(exam.created_at)}</p>
@@ -32,8 +42,8 @@ export default async function ExamInfoPage() {
               </Link>
             </article>
           ))}
-        </div>
-        {!data?.length && <p className="mt-8 rounded-xl bg-white p-8 text-center text-slate-500">No exam announcements have been published yet.</p>}
+        </div>}
+        {!loadError && !data.length && <p className="mt-8 rounded-xl bg-white p-8 text-center text-slate-500">No exam announcements have been published yet.</p>}
       </div>
     </section>
   );
