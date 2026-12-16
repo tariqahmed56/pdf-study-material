@@ -17,7 +17,9 @@ export default function DownloadButton({ url, title = "study-material.pdf" }) {
     try {
       // Let the browser handle public Supabase storage downloads directly.
       const anchor = document.createElement("a");
-      anchor.href = url;
+      const fileUrl = new URL(url);
+      fileUrl.searchParams.set("download", title.toLowerCase().endsWith(".pdf") ? title : `${title}.pdf`);
+      anchor.href = fileUrl.toString();
       anchor.target = "_blank";
       anchor.rel = "noopener noreferrer";
       anchor.download = title.toLowerCase().endsWith(".pdf") ? title : `${title}.pdf`;
