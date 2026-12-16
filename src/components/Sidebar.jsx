@@ -12,7 +12,9 @@ export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const pathname = usePathname();
-  const isAdmin = user?.id === process.env.NEXT_PUBLIC_ADMIN_UID || user?.id === process.env.NEXT_PUBLIC_DEV_UID;
+  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase();
+  const userEmail = user?.email?.trim().toLowerCase();
+  const isAdmin = user?.id === process.env.NEXT_PUBLIC_ADMIN_UID || user?.id === process.env.NEXT_PUBLIC_DEV_UID || Boolean(adminEmail && userEmail === adminEmail);
 
   const menuItems = [
     { icon: Book, label: "Practice questions", path: "/practice-questions" },
