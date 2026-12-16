@@ -12,6 +12,12 @@ export function UserProvider({ children }) {
   useEffect(() => {
     let active = true;
 
+    if (!supabase) {
+      setLoading(false);
+      setUser(null);
+      return () => { active = false; };
+    }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       setUser(session?.user ?? null);
