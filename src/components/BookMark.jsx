@@ -27,6 +27,7 @@ export default function BookMark({ pdfId }) {
         .select("pdf_id")
         .eq("pdf_id", pdfId)
         .eq("user_id", user.id)
+        .limit(1)
         .maybeSingle();
 
       if (lookupError) throw lookupError;
