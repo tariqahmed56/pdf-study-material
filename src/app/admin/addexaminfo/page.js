@@ -24,15 +24,22 @@ const AddExamInfo = () => {
     }
   },[title,content])
   const handleSubmit = async () => {
-    const {data,error} = await supabase.from("EXAM_INFO").insert([{title,description:content}]);
-    if(!error){
+    if (!supabase) {
+      toast.error("Supabase is not configured for this deployment.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase.from("EXAM_INFO").insert([{ title, description: content }]);
+      if (error) throw error;
+
       setContent("");
       setTitle("");
       toast.success("Exam Information added successfully.");
-    }else{
-      toast.error("Something went wrong , try again.")
+    } catch (error) {
+      console.error("Could not save exam information:", error);
+      toast.error(error.message || "Something went wrong. Please try again.");
     }
-   
   }
   return (
     <div className='section h-auto py-4 relative border-gray-500 mx-auto   lg:!max-w-[65%] rounded-lg '>
