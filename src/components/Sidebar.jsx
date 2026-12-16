@@ -25,6 +25,10 @@ export default function Sidebar() {
   ];
 
   const signOut = async () => {
+    if (!supabase) {
+      console.error("Cannot sign out because Supabase is not configured.");
+      return;
+    }
     setSigningOut(true);
     try {
       const { error } = await supabase.auth.signOut();
