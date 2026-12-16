@@ -1,8 +1,8 @@
+export const dynamic = "force-dynamic";
+
 import { fetchMaterials } from "@/app/lib/fetchMaterial";
 import MaterialCard from "@/components/MaterialCard";
 import { FileSearch } from "lucide-react";
-
-export const revalidate = 180;
 
 export default async function SyllabusPage() {
   const materials = await fetchMaterials("syllabus");
