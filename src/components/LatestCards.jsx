@@ -2,17 +2,26 @@ import { supabase } from "@/app/lib/supabaseClient";
 import MaterialCard from "./MaterialCard";
 
 export default async function LatestCards() {
-  const { data, error } = await supabase
-    .from("PDF")
-    .select("id,title,subject,material_type,classes,chapter_name,created_at,downloadUrl")
-    .order("created_at", { ascending: false })
-    .limit(3);
+  let data = [];
 
-  if (error) {
-    console.error("Could not load latest study materials:", error);
+  try {
+    const result = await supabase
+      .from("PDF")
+      .select("id,title,subject,material_type,classes,chapter_name,created_at,downloadUrl")
+      .order("created_at", { ascending: false })
+      .limit(3);
+
+    if (result.error) throw result.error;
+    data = result.data ?? [];
+  } catch (error) {
+    console.error("Could not load latest study materials:", {
+      message: error instanceof Error ? error.message : String(error),
+      code: error?.code,
+    });
     return null;
   }
-  if (!data?.length) return null;
+
+  if (!data.length) return null;
 
   return (
     <section className="w-full bg-slate-50/80 py-16">
