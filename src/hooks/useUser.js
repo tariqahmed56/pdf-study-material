@@ -1,26 +1,32 @@
-"use client"
-import { supabase } from '@/app/lib/supabaseClient';
-import { useEffect, useState } from 'react';
+"use client";
+
+import { supabase } from "@/app/lib/supabaseClient";
+import { useEffect, useState } from "react";
 
 export const useUser = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const ap = async () => {
-      const session = await supabase.auth.getSession();
-      setUser(session?.user ?? null);
-      setLoading(false);
-    }
-    ap()
+    let active = true;
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      if (error) console.error("Could not read authenticated user:", error);
+      setUser(data?.user ?? null);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
 
-    // return () => listener?.unsubscribe() 
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
-  return { user, loading , setUser };
+  return { user, loading, setUser };
 };
