@@ -10,7 +10,9 @@ export default function AdminGuard({ children }) {
   const { user, loading } = useUser();
   const router = useRouter();
   const allowedIds = [process.env.NEXT_PUBLIC_ADMIN_UID, process.env.NEXT_PUBLIC_DEV_UID].filter(Boolean);
-  const authorized = Boolean(user && allowedIds.includes(user.id));
+  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase();
+  const userEmail = user?.email?.trim().toLowerCase();
+  const authorized = Boolean(user && (allowedIds.includes(user.id) || (adminEmail && userEmail === adminEmail)));
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
