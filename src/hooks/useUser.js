@@ -1,24 +1,29 @@
 "use client";
 
 import { supabase } from "@/app/lib/supabaseClient";
-import { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-export const useUser = () => {
+const UserContext = createContext({ user: null, loading: true, setUser: () => {} });
+
+export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
 
-    supabase.auth.getUser().then(({ data, error }) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
-      if (error) console.error("Could not read authenticated user:", error);
-      setUser(data?.user ?? null);
+      setUser(session?.user ?? null);
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+    // Supabase's session is read from local storage; this avoids an extra
+    // network request just to initialize the UI.
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) console.error("Could not read auth session:", error);
+      setUser(data?.session?.user ?? null);
       setLoading(false);
     });
 
@@ -28,5 +33,11 @@ export const useUser = () => {
     };
   }, []);
 
-  return { user, loading, setUser };
-};
+  const value = useMemo(() => ({ user, loading, setUser }), [user, loading]);
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
+}
+
+export function useUser() {
+  return useContext(UserContext);
+}
