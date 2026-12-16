@@ -8,6 +8,10 @@ const Register = () => {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
      const handleSignUp = async () => {
+        if (!supabase) {
+          setMessage("Registration is temporarily unavailable. The site database configuration is missing.");
+          return;
+        }
         setLoading(true);
         const { error } = await supabase.auth.signUp({ email, password });
         setLoading(false);
