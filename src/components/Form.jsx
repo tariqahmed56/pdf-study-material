@@ -30,6 +30,7 @@ export default function Form() {
 
     setFile(selected);
     setDownloadUrl("");
+    setStoragePath("");
     setUploadingFile(true);
 
     const safeName = selected.name.replace(/[^a-zA-Z0-9._-]/g, "-");
@@ -58,12 +59,14 @@ export default function Form() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const formElement = event.currentTarget;
+
     if (!downloadUrl || !storagePath) {
       toast.error("Upload a PDF before submitting the material.");
       return;
     }
 
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
     const classes = form.getAll("classes");
     if (!classes.length) {
       toast.error("Select at least one grade or exam.");
@@ -90,7 +93,7 @@ export default function Form() {
       if (error) throw error;
 
       toast.success("Study material published.");
-      event.currentTarget.reset();
+      formElement.reset();
       setMaterialType("");
       setFile(null);
       setDownloadUrl("");
