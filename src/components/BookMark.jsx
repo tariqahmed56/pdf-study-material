@@ -24,7 +24,7 @@ export default function BookMark({ pdfId }) {
       // composite unique constraint configured for upsert.
       const { data: existing, error: lookupError } = await supabase
         .from("book_marks")
-        .select("id")
+        .select("pdf_id")
         .eq("pdf_id", pdfId)
         .eq("user_id", user.id)
         .maybeSingle();
