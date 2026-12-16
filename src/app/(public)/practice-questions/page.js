@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { fetchMaterials } from "@/app/lib/fetchMaterial";
 import Filters from "@/components/Filters";
 import MaterialCard from "@/components/MaterialCard";
