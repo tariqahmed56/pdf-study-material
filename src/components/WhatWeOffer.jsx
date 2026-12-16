@@ -40,7 +40,7 @@ export default function WhatWeOffer() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {offers.map(({ title, description, buttonText, link, icon: Icon, accent }) => (
             <article key={title} className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-950/5">
-              <span className={\`grid h-12 w-12 place-items-center rounded-2xl \${accent}\`}><Icon size={24} /></span>
+              <span className={`grid h-12 w-12 place-items-center rounded-2xl ${accent}`}><Icon size={24} /></span>
               <h3 className="mt-5 text-xl font-bold text-slate-900">{title}</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-slate-500">{description}</p>
               <Link href={link} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 transition hover:text-indigo-800">
