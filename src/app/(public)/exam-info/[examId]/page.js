@@ -5,19 +5,37 @@ import { supabase } from "@/app/lib/supabaseClient";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import DataLoadError from "@/components/DataLoadError";
 
 export default async function ExamInfoDetailPage({ params }) {
   const { examId } = await params;
-  const { data, error } = await supabase
-    .from("EXAM_INFO")
-    .select("id,title,description,created_at")
-    .eq("id", examId)
-    .maybeSingle();
+  let data = null;
 
-  if (error) {
-    console.error("Could not load exam announcement:", error);
-    throw new Error("This exam announcement could not be loaded.");
+  try {
+    const result = await supabase
+      .from("EXAM_INFO")
+      .select("id,title,description,created_at")
+      .eq("id", examId)
+      .maybeSingle();
+
+    if (result.error) throw result.error;
+    data = result.data;
+  } catch (error) {
+    console.error("Could not load exam announcement:", {
+      examId,
+      message: error instanceof Error ? error.message : String(error),
+      code: error?.code,
+    });
+
+    return (
+      <section className="section">
+        <div className="mx-auto w-full max-w-4xl">
+          <DataLoadError title="This announcement is temporarily unavailable" />
+        </div>
+      </section>
+    );
   }
+
   if (!data) notFound();
 
   return (
