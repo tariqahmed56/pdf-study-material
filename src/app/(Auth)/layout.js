@@ -1,19 +1,23 @@
-import Footer from "@/components/Footer"
-import Navbar from "@/components/Navbar"
-import "../globals.css"
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
+import { UserProvider } from "@/hooks/useUser";
+import "../globals.css";
+
 export const metadata = {
-  title: 'Imtehan Gah Login',
-  description: 'Imtehan Gah provides Past Papers , Practice Questions for MDCAT ECAT SAT',
-}
+  title: "ImtehanGah Login",
+  description: "Sign in to save and manage your study materials on ImtehanGah.",
+};
 
 export default function AuthLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <Navbar/>
-        {children}
-        <Footer/>
-        </body>
+        <UserProvider>
+          <Navbar />
+          {children}
+          <Footer />
+        </UserProvider>
+      </body>
     </html>
-  )
+  );
 }
