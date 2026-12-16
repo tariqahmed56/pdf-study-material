@@ -1,32 +1,40 @@
-import { fetchMaterials } from "@/app/lib/fetchMaterial";
 import { supabase } from "@/app/lib/supabaseClient";
 import { formatSupabaseDate } from "@/hooks/formatDateFromSupabase";
 import Link from "next/link";
+import { ArrowRight, CalendarDays } from "lucide-react";
 
-const ExamInfo = async() => {
-   const { data , error } = await supabase.from("EXAM_INFO").select("*");  
-   const d = await fetchMaterials("past-papers");
-   console.log(d)
-     if(error){
-      console.error(error)
-      throw new Error("Something went wrong. check your internet and try again by refreshing the page.");
-     }
+export const revalidate = 180;
+
+export default async function ExamInfoPage() {
+  const { data, error } = await supabase
+    .from("EXAM_INFO")
+    .select("id,title,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Could not load exam information:", error);
+    throw new Error("Exam information could not be loaded. Please refresh and try again.");
+  }
+
   return (
-    <section className='section'>
-        <h1 className='text-3xl font-bold !text-center heading'>Exam Information</h1>
-       <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
-          {data.map((exam, index) => (
-            <div key={index} className='bg-white shadow-md rounded-lg p-4'>
-              <h2 className='text-xl font-semibold'>{exam.title}</h2>
-              <p className='text-sm text-gray-500'>{formatSupabaseDate(exam.created_at)}</p>
-              <Link href={`exam-info/${exam.id}`}>
-              <button className="text-blue-400 underline text-sm italic">Read more</button> 
+    <section className="section">
+      <div className="mx-auto w-full max-w-7xl">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Stay informed</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Exam information</h1>
+        <p className="mt-2 max-w-2xl text-base text-slate-500">Important announcements, dates, and guidance for upcoming exams.</p>
+        <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {(data ?? []).map((exam) => (
+            <article key={exam.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <p className="inline-flex items-center gap-2 text-xs font-medium text-slate-400"><CalendarDays size={14} /> {formatSupabaseDate(exam.created_at)}</p>
+              <h2 className="mt-3 text-xl font-bold text-slate-900">{exam.title}</h2>
+              <Link href={`/exam-info/${exam.id}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+                Read announcement <ArrowRight size={16} />
               </Link>
-            </div>
-          ))}    
+            </article>
+          ))}
         </div>
+        {!data?.length && <p className="mt-8 rounded-xl bg-white p-8 text-center text-slate-500">No exam announcements have been published yet.</p>}
+      </div>
     </section>
-  )
+  );
 }
-
-export default ExamInfo
