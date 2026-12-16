@@ -1,47 +1,48 @@
-"use client"
-import { useUser } from '@/hooks/useUser';
-import React from 'react';
-import { toast } from 'react-toastify';
+"use client";
 
-const DownloadButton = () => {
-  const {user} = useUser();
-  console.log(user)
+import React, { useState } from "react";
+import { Download, LoaderCircle } from "lucide-react";
+import { toast } from "react-toastify";
+
+export default function DownloadButton({ url, title = "study-material.pdf" }) {
+  const [downloading, setDownloading] = useState(false);
+
   const handleDownload = async () => {
+    if (!url) {
+      toast.error("This file is not available yet.");
+      return;
+    }
+
+    setDownloading(true);
     try {
-      const downloadUrl = 'https://nxqineudxlnblzqvxbgh.supabase.co/storage/v1/object/public/PDFS/1737314746062';
-      const response = await fetch(downloadUrl, {
-        method: 'GET',
-      });
-
-      if (!response.ok) {
-       toast.error("failed to download")
-      }
-
-      const blob = await response.blob();
-
-      const url = window.URL.createObjectURL(blob);
-
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${downloadUrl.split("/").pop()}`; 
-      document.body.appendChild(a);
-      a.click();
-
-      a.remove();
-      window.URL.revokeObjectURL(url);
+      // Let the browser handle public Supabase storage downloads directly.
+      const anchor = document.createElement("a");
+      const fileUrl = new URL(url);
+      fileUrl.searchParams.set("download", title.toLowerCase().endsWith(".pdf") ? title : `${title}.pdf`);
+      anchor.href = fileUrl.toString();
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.download = title.toLowerCase().endsWith(".pdf") ? title : `${title}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
     } catch (error) {
-      console.error('Error downloading the file:', error);
+      console.error("Download failed:", error);
+      toast.error("Could not open this PDF. Please try again.");
+    } finally {
+      setDownloading(false);
     }
   };
 
   return (
     <button
+      type="button"
       onClick={handleDownload}
-      className="px-4 py-2 text-base bg-gradient-to-br from-purple-700 to-blue-600 bg-blue-500 text-white rounded-xl"
+      disabled={downloading || !url}
+      className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      Download File
+      {downloading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+      {downloading ? "Opening…" : "Download PDF"}
     </button>
   );
-};
-
-export default DownloadButton;
+}

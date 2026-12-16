@@ -1,22 +1,34 @@
-import parse from 'html-react-parser'
-import { supabase } from '@/app/lib/supabaseClient'
-import React from 'react'
+import parse from "html-react-parser";
+import { supabase } from "@/app/lib/supabaseClient";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
-const page = async({params}) => {
-    const {examId} = await params;
-   const {data,error} = await supabase.from('EXAM_INFO').select('*').eq('id',examId.toString());
-    if(error){
-        throw new Error("Something went wrong. check your internet and try again by refreshing the page.");
-    }
-    console.log(error);
+export default async function ExamInfoDetailPage({ params }) {
+  const { examId } = await params;
+  const { data, error } = await supabase
+    .from("EXAM_INFO")
+    .select("id,title,description,created_at")
+    .eq("id", examId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not load exam announcement:", error);
+    throw new Error("This exam announcement could not be loaded.");
+  }
+  if (!data) notFound();
+
   return (
-    <div className='section px-2 relative text-2xl'>
-        <div className='editor-content !border-none !shadow-none'>
-         <h1 className='!text-3xl uppercase font-bold tracking-wider heading !text-center w-full mx-auto my-1 py-2'> {data[0].title}</h1>
-        {parse(data[0].description)}
+    <section className="section">
+      <article className="mx-auto w-full max-w-4xl">
+        <Link href="/exam-info" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+          <ArrowLeft size={16} /> All exam information
+        </Link>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+          <h1 className="mb-3 text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl">{data.title}</h1>
+          <div className="editor-content !border-0 !p-0">{parse(data.description || "")}</div>
         </div>
-    </div>
-  )
-} 
-
-export default page
+      </article>
+    </section>
+  );
+}

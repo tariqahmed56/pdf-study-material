@@ -2,149 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --page: #f8fafc;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --brand: #4f46e5;
+}
+
+html { scroll-behavior: smooth; }
 body {
+  background: var(--page);
+  color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
+
 @layer utilities {
-.section {
-  @apply container font-roboto mx-auto min-h-screen px-3 py-3 flex flex-col  gap-3
-}
-.heading{
-  @apply text-3xl text-left font-semibold text-transparent text-clip bg-gradient-to-tr inline-block bg-clip-text from-blue-600 via-purple-600 to-green-600
-}
-.gradient-text {
-  @apply  bg-clip-text font-sans bg-gradient-to-r from-[#6610f2] via-cyan-500 to-teal-600
-}
-.input {
-  @apply py-1 px-2 outline-none border border-gray-600 w-full rounded
-
-}
-.label-style {
-  @apply block tracking-wider !text-base  font-semibold mb-2
-}
-}
-
-.card-hover:hover{
-  border-radius: none;
-  border-top-left-radius: 50%;
-  transition: 300ms ease-in border-radius;
-}
-a:active {
-  background-color:  blueviolet !important;
-}
-.grid-columns {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-
-}
-.hover-effect::before {
-  content: '';
-  width: 100%;
-  height: 100%;
-  background: #000;
-  position: absolute; 
-  inset: 0;
-  z-index: 10;
-}
-
-/* Editor Styles */
-.editor-content {
-  width: 100%;
-  border: 1px solid #ccc;
-  padding: 16px 24px;
-  min-height: 200px;
-  border-radius: 8px;
-  outline: none;
-  position: relative;
-
-}
-
-.toolbar button {
-  padding: 8px;
-  border: none;
-  background: #f0f0f0;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: background 0.3s;
-}
-
-.toolbar button:hover {
-  background: #e0e0e0;
-}
-
-.toolbar button:disabled {
-  background: #d0d0d0;
-  cursor: not-allowed;
-}
-
-.toolbar button.active {
-  background: #007bff;
-  color: white;
-}
-
-/* Custom styles for headings and lists */
-.editor-content h1 {
-  font-size: 2rem;
-  font-weight: bold;
-  line-height: 20px;
-  /* margin: 0.67em 0; */
-}
-
-.editor-content h2 {
-  font-size: 1.5rem;
-  font-weight:600;
-  margin: 0.75em 0;
-}
-
-.editor-content ol {
-  list-style-type: decimal;
-  margin: 1em 0;
-  padding-left: 40px;
-}
-
-.editor-content ul {
-  list-style-type: disc;
-  margin: 1em 0;
-  padding-left: 40px;
-}
-
-.editor-content blockquote {
-  border-left: 4px solid rgba(76, 0, 130, 0.416);
-  background-color: rgba(137, 43, 226, 0.23);
-  padding-left: 16px;
-  padding-block: 1rem;
-  font-style: italic;
-  color: #000;
-  position: relative;
-  margin: 1rem 0;
-}
-.editor-content blockquote::before{
-  content: open-quote;
-  font-size: 2rem;
-  color: #000;
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-}
-.editor-content blockquote::after
-{
-  content: close-quote;
-  font-size: 2rem;
-  color: #000;
-  position: absolute;
-  bottom: -0.5rem;
-  right: 1rem;
-}
-.editor-content a {
-  color: blue;
-  text-decoration-line: underline;
-  font-size: 14px;
-  font-style: italic;
-  cursor: pointer;
-}
-
-@layer base {
-  :root {
-    --radius: 0.5rem;
+  .section {
+    @apply container mx-auto flex min-h-[70vh] flex-col gap-5 px-4 py-8;
+  }
+  .heading {
+    @apply inline-block bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-600 bg-clip-text font-bold text-transparent;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-600 bg-clip-text text-transparent;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100;
+  }
+  .label-style {
+    @apply mb-2 block text-sm font-semibold tracking-wide text-slate-700;
   }
 }
 
+.grid-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+
+.editor-content {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: white;
+  padding: 1.5rem;
+  line-height: 1.75;
+}
+.editor-content h1 { margin: 1rem 0; font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.editor-content h2 { margin: 1rem 0; font-size: 1.5rem; font-weight: 700; }
+.editor-content ol { margin: 1rem 0; list-style: decimal; padding-left: 2rem; }
+.editor-content ul { margin: 1rem 0; list-style: disc; padding-left: 2rem; }
+.editor-content blockquote {
+  margin: 1rem 0;
+  border-left: 4px solid #818cf8;
+  border-radius: 0 .75rem .75rem 0;
+  background: #eef2ff;
+  padding: 1rem 1.25rem;
+  color: #334155;
+}
+.editor-content a { color: #4f46e5; text-decoration: underline; }
