@@ -3,10 +3,6 @@ import Navbar from "@/components/Navbar";
 import "../globals.css";
 import Sidebar from "@/components/Sidebar";
 import { UserProvider } from "@/hooks/useUser";
-import { Roboto, Inter } from "next/font/google";
-
-const roboto = Roboto({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-roboto" });
-const inter = Inter({ subsets: ["latin"], weight: ["300", "600"], variable: "--font-inter" });
 
 export const metadata = {
   title: "ImtehanGah",
@@ -15,7 +11,7 @@ export const metadata = {
 
 export default function PublicLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${roboto.variable}`}>
+    <html lang="en">
       <body>
         <UserProvider>
           <Navbar />
