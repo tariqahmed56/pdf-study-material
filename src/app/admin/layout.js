@@ -1,25 +1,29 @@
-import Footer from "@/components/Footer"
-import Navbar from "@/components/Navbar"
-import "../globals.css"
-import Link from "next/link"
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
+import { UserProvider } from "@/hooks/useUser";
+import Link from "next/link";
+import "../globals.css";
+
 export const metadata = {
-  title: 'Admin Dashboard',
-  description: 'Study Hub Past Papers , Practice Questions for MDCAT ECAT SAT',
-}
+  title: "ImtehanGah Admin",
+  description: "Manage study materials and exam information.",
+};
 
 export default function AdminLayout({ children }) {
-  
   return (
     <html lang="en">
       <body>
-        <Navbar/>
-        <div className=" max-w-fit px-3 py-3 my-3 rounded-full mx-auto flex gap-3 text-base font-medium bg-indigo-500 text-white justify-center items-center">
-        <Link href={"/admin"} className="bg-slate-800/20  px-2 rounded-full text-sm py-1">PDF List</Link>
-        <Link href={"/admin/addpdf"} className="bg-slate-800/20  px-2 rounded-full text-sm py-1">Add Material</Link>
-        <Link href={"/admin/addexaminfo"} className="bg-slate-800/20  px-2 rounded-full text-sm py-1">Add Exam information</Link>
-        </div>
-        {children}
-        </body>
+        <UserProvider>
+          <Navbar />
+          <nav aria-label="Admin navigation" className="mx-auto my-4 flex w-fit max-w-[calc(100%-2rem)] flex-wrap justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 text-sm font-semibold shadow-sm">
+            <Link href="/admin" className="rounded-xl px-4 py-2 text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700">PDF list</Link>
+            <Link href="/admin/addpdf" className="rounded-xl px-4 py-2 text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700">Add material</Link>
+            <Link href="/admin/addexaminfo" className="rounded-xl px-4 py-2 text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700">Exam information</Link>
+          </nav>
+          {children}
+          <Footer />
+        </UserProvider>
+      </body>
     </html>
-  )
+  );
 }
