@@ -1,3 +1,5 @@
+export const revalidate = 180;
+
 import WhatWeOffer from "@/components/WhatWeOffer";
 import LatestCards from "@/components/LatestCards";
 import Link from "next/link";
