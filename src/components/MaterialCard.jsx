@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import DownloadButton from "./DownloadButton";
 import BookMark from "./BookMark";
@@ -19,12 +21,10 @@ export default function MaterialCard({ data }) {
         </div>
         <BookMark pdfId={data.id} />
       </div>
-
       <div className="flex-1 space-y-2 text-sm text-slate-600">
         <p><span className="font-semibold text-slate-800">For:</span> {classes.length ? classes.join(", ") : "All students"}</p>
         {data.chapter_name && <p><span className="font-semibold text-slate-800">Chapter:</span> {data.chapter_name}</p>}
       </div>
-
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
         <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
           <CalendarDays size={14} /> {formatSupabaseDate(data.created_at)}
