@@ -1,9 +1,9 @@
+export const dynamic = "force-dynamic";
+
 import { supabase } from "@/app/lib/supabaseClient";
 import { formatSupabaseDate } from "@/hooks/formatDateFromSupabase";
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
-
-export const revalidate = 180;
 
 export default async function ExamInfoPage() {
   const { data, error } = await supabase
