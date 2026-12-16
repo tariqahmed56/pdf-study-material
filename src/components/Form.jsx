@@ -1,266 +1,170 @@
-"use client"
+"use client";
+
 import { supabase } from "@/app/lib/supabaseClient";
-import { Download } from "lucide-react";
-import React, { useActionState, useRef, useState } from "react";
-import { FaAd, FaPlusCircle } from "react-icons/fa";
-import { Bounce, Flip, toast, Zoom } from "react-toastify";
+import React, { useState } from "react";
+import { toast } from "react-toastify";
+import { FileUp, LoaderCircle, CheckCircle2 } from "lucide-react";
 
-function Form() {
-  const [formData, setFormData] = useState({});
+export default function Form() {
+  const [materialType, setMaterialType] = useState("");
   const [file, setFile] = useState(null);
-  const [loading, setLoading] = useState({
-    fileUploading: false,
-    DataUploading: false
-  });
+  const [downloadUrl, setDownloadUrl] = useState("");
+  const [storagePath, setStoragePath] = useState("");
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    setFile(file);
-    if (!file) {
-      toast.error("file t upload kar", {
-        position: "bottom-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        transition: Flip,
-      });
+  const handleFileChange = async (event) => {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+
+    if (selected.type !== "application/pdf" && !selected.name.toLowerCase().endsWith(".pdf")) {
+      toast.error("Please choose a PDF file.");
+      event.target.value = "";
       return;
     }
-    const uniqueName = Date.now();
+    if (selected.size > 25 * 1024 * 1024) {
+      toast.error("The PDF must be smaller than 25 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setFile(selected);
+    setDownloadUrl("");
+    setUploadingFile(true);
+
+    const safeName = selected.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const path = `${Date.now()}-${safeName}`;
+
     try {
-      setLoading(prev => ({ ...prev, fileUploading: true }));
-      const FileUrl = `https://nxqineudxlnblzqvxbgh.supabase.co/storage/v1/object/public/PDFS/${uniqueName}`;
-      const { data, error } = await supabase.storage.from("PDFS").upload(`${uniqueName}`, file, {
+      const { error } = await supabase.storage.from("PDFS").upload(path, selected, {
         contentType: "application/pdf",
+        cacheControl: "31536000",
+        upsert: false,
       });
-      // console.log(error);
-      setFormData(prev => (
-        {
-          downloadUrl: FileUrl
-        }
-      ));
-      setLoading(prev => ({ ...prev, fileUploading: false }));
+      if (error) throw error;
+
+      const { data } = supabase.storage.from("PDFS").getPublicUrl(path);
+      setStoragePath(path);
+      setDownloadUrl(data.publicUrl);
+      toast.success("PDF uploaded successfully.");
     } catch (error) {
-      toast.error("Something went wrong , try again.", {
-        position: "bottom-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        transition: Flip,
-      });
-      console.error(error);
+      console.error("PDF upload failed:", error);
+      setFile(null);
+      toast.error(error.message || "Could not upload the PDF. Please try again.");
+    } finally {
+      setUploadingFile(false);
     }
   };
 
-  async function handleSubmit(event) {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!file) {
-      toast.error("Pdf kon upload kar sy , Kaara ", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        transition: Zoom,
-      });
+    if (!downloadUrl || !storagePath) {
+      toast.error("Upload a PDF before submitting the material.");
       return;
     }
-    const form = event.target;
-    const formData1 = new FormData(form);
 
-    const formObject = await Object.fromEntries(formData1);
-    const newFormData = { downloadUrl : formData.downloadUrl  , ...formObject, classes: formData1.getAll("classes") };
-    setFormData((prev) => ({ ...prev, ...newFormData }));
-    try {
-      setLoading(prev => ({ ...prev, DataUploading: true }));
-      const { data, error } = await supabase.from('PDF').insert(newFormData).single();
-      setLoading(prev => ({ ...prev, DataUploading: false }));
-      if (!error) {
-          toast.success("Upload thy gayo . successfull" , {
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: false,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          transition: Bounce,
-          });
-      } else {
-       
-        toast.error("kujh maslo thay gayo, try again. ", {
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: false,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          transition: Zoom,
-        });
-      }
-    } catch (error) {
-      console.error(error);
+    const form = new FormData(event.currentTarget);
+    const classes = form.getAll("classes");
+    if (!classes.length) {
+      toast.error("Select at least one grade or exam.");
+      return;
     }
-  }
+
+    const material = {
+      title: String(form.get("title") || "").trim(),
+      subject: String(form.get("subject") || "").trim().toLowerCase(),
+      material_type: materialType,
+      chapter_name: materialType === "practice-questions" ? String(form.get("chapter_name") || "").trim() : null,
+      classes,
+      downloadUrl,
+    };
+
+    if (!material.title || !material.subject || !materialType) {
+      toast.error("Complete all required fields.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("PDF").insert(material);
+      if (error) throw error;
+
+      toast.success("Study material published.");
+      event.currentTarget.reset();
+      setMaterialType("");
+      setFile(null);
+      setDownloadUrl("");
+      setStoragePath("");
+    } catch (error) {
+      console.error("Material save failed:", error);
+      toast.error(error.message || "Could not save the material. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="max-w-3xl mx-auto w-full px-6 py-8 bg-white shadow-md rounded-xl space-y-6"
-    >
-      <h1 className='heading px-0 !text-2xl !text-center w-full mb-6'>Add New Material</h1>
-
-      {/* Title Field */}
+    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <div>
-        <label htmlFor="title" className="label-style block text-lg font-medium text-gray-700 mb-2">
-          Title
-        </label>
-        <input
-          type="text"
-          id="title"
-          name="title"
-          required
-          placeholder="Enter the title"
-          className="block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-        />
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Admin workspace</p>
+        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">Add study material</h1>
+        <p className="mt-1 text-sm text-slate-500">Upload a PDF and add the details students will use to find it.</p>
       </div>
 
-      {/* Subject Field */}
-      <div>
-        <label htmlFor="subject" className="label-style block text-lg font-medium text-gray-700 mb-2">
-          Subject
-        </label>
-        <input
-          type="text"
-          id="subject"
-          name="subject"
-          placeholder="Be careful about spelling. it will be used for filtering"
-          required
-          className="block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-        />
-      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <label htmlFor="title" className="label-style">Material title</label>
+          <input id="title" name="title" required maxLength={160} placeholder="e.g. MDCAT Biology Past Paper 2025" className="input" />
+        </div>
 
-      {/* Material Type Field */}
-      <div>
-        <label htmlFor="material_type" className="label-style block text-lg font-medium text-gray-700 mb-2">
-          Material Type
-        </label>
-        <select
-          required
-          onChange={(e) => {
-            setFormData((prevData) => ({ ...prevData, material_type: e.target.value }));
-            console.log(formData);
-          }}
-          id="material_type"
-          name="material_type"
-          className="block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-600"
-        >
-          <option value="Select Material Type" defaultValue={"Select Material Type..."} disabled>
-            Select Material Type
-          </option>
-          {["past-papers", "practice-questions", "syllabus"].map((item, indx) => (
-            <option value={item} key={indx}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Chapter Field */}
-      {formData?.material_type === "practice-questions" && (
         <div>
-          <label htmlFor="chapter_name" className="label-style block text-lg font-medium text-gray-700 mb-2">
-            Chapter Name
-          </label>
-          <input
-            type="text"
-            id="chapter_name"
-            name="chapter_name"
-            placeholder="Chapter jo Naaalo"
-            required
-            className="block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          />
+          <label htmlFor="subject" className="label-style">Subject</label>
+          <input id="subject" name="subject" required placeholder="e.g. Biology, Mathematics" className="input" />
         </div>
-      )}
 
-      {/* Class Fields */}
-      <div>
-        <label className="label-style block text-lg font-medium text-gray-700 mb-2">Classes</label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {["Grade 11", "Grade 12", "MDCAT", "ECAT", "SAT"].map((classValue, index) => (
-            <fieldset required name="classes" key={index} className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                value={classValue}
-                name="classes"
-                className="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-              />
-              <span className="text-gray-700">{classValue}</span>
-            </fieldset>
-          ))}
+        <div>
+          <label htmlFor="material_type" className="label-style">Material type</label>
+          <select id="material_type" name="material_type" required value={materialType} onChange={(event) => setMaterialType(event.target.value)} className="input bg-white">
+            <option value="" disabled>Select material type</option>
+            <option value="past-papers">Past papers</option>
+            <option value="practice-questions">Practice questions</option>
+            <option value="syllabus">Syllabus</option>
+          </select>
         </div>
-      </div>
 
-      {/* File Upload */}
-      <div>
-        <label className="label-style block text-lg font-medium text-gray-700 mb-2">Upload PDF</label>
-        <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 bg-gray-50 hover:bg-gray-100">
-          <input
-            type="file"
-            accept=".pdf"
-            onChange={handleFileChange}
-            className="sr-only"
-            id="file-upload"
-          />
-          <label
-            htmlFor="file-upload"
-            className="cursor-pointer px-6 py-2 bg-indigo-600 text-white rounded-md font-medium shadow-sm hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500"
-          >
-            Click to upload a PDF
-          </label>
-        </div>
-        {loading.fileUploading && (
-          <p className="mt-2 text-sm font-medium text-violet-700">Uploading...</p>
+        {materialType === "practice-questions" && (
+          <div className="sm:col-span-2">
+            <label htmlFor="chapter_name" className="label-style">Chapter name</label>
+            <input id="chapter_name" name="chapter_name" required placeholder="Enter chapter name" className="input" />
+          </div>
         )}
       </div>
 
-      {/* Submit Button */}
+      <fieldset>
+        <legend className="label-style">Available for</legend>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {["Grade 11", "Grade 12", "MDCAT", "ECAT", "SAT"].map((value) => (
+            <label key={value} className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50">
+              <input type="checkbox" name="classes" value={value} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              {value}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <div>
-        <button
-          type="submit"
-          disabled={loading.DataUploading || loading.fileUploading}
-          className={`w-full px-6 py-3 text-white font-medium rounded-lg shadow-md focus:ring-2 focus:ring-offset-2 disabled:bg-indigo-200 focus:ring-indigo-500 ${loading.DataUploading
-              ? "bg-indigo-300 cursor-not-allowed"
-              : "bg-indigo-600 hover:bg-indigo-700"
-            }`}
-        >
-          {loading.DataUploading ? (
-            <span className="flex items-center justify-center">
-              <svg className="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              Uploading...
-            </span>
-          ) : "Submit"}
-        </button>
+        <label htmlFor="file-upload" className="label-style">PDF file <span className="font-normal text-slate-400">(maximum 25 MB)</span></label>
+        <label htmlFor="file-upload" className="flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-9 text-center transition hover:border-indigo-400 hover:bg-indigo-50/50">
+          {uploadingFile ? <LoaderCircle className="h-8 w-8 animate-spin text-indigo-600" /> : file && downloadUrl ? <CheckCircle2 className="h-8 w-8 text-emerald-600" /> : <FileUp className="h-8 w-8 text-indigo-600" />}
+          <span className="mt-3 text-sm font-semibold text-slate-800">{uploadingFile ? "Uploading PDF…" : file && downloadUrl ? file.name : "Choose a PDF to upload"}</span>
+          <span className="mt-1 text-xs text-slate-500">{file && downloadUrl ? "Ready to publish" : "PDF format only"}</span>
+          <input id="file-upload" type="file" accept="application/pdf,.pdf" onChange={handleFileChange} disabled={uploadingFile || submitting} className="sr-only" />
+        </label>
       </div>
+
+      <button type="submit" disabled={uploadingFile || submitting || !downloadUrl} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-50">
+        {submitting ? <><LoaderCircle size={18} className="animate-spin" /> Publishing…</> : "Publish study material"}
+      </button>
     </form>
   );
 }
-
-export default Form;
