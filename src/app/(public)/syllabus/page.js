@@ -1,43 +1,30 @@
-import { Download, Star } from 'lucide-react'
-// import { SAMPLE_MATERIALS } from '../constants'
-import { SAMPLE_MATERIALS } from '@/constants'
+import { fetchMaterials } from "@/app/lib/fetchMaterial";
+import MaterialCard from "@/components/MaterialCard";
+import { FileSearch } from "lucide-react";
 
-const Home = () => {
+export const revalidate = 180;
+
+export default async function SyllabusPage() {
+  const materials = await fetchMaterials("syllabus");
+
   return (
-     <div className='section flex !flex-row flex-wrap gap-2 !justify-center !items-center py-3 px-3'>
-       {SAMPLE_MATERIALS.map((material,index)=>(
-          <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow" key={index}>
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900">{material.title}</h3>
-              <p className="text-sm text-gray-600">{material.subject} • {material.topic}</p>
-            </div>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
-              {/* {material.type.replace('_', ' ')} */}
-            </span>
+    <section className="section">
+      <div className="mx-auto w-full max-w-7xl">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Course outlines</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Syllabus</h1>
+        <p className="mt-2 max-w-2xl text-base text-slate-500">Find the topics and course outlines you need to plan your preparation.</p>
+        {materials.length ? (
+          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {materials.map((pdf) => <MaterialCard data={pdf} key={pdf.id} />)}
           </div>
-          
-          <div className="flex items-center justify-between mt-4">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center text-yellow-400">
-                <Star className="h-5 w-5 fill-current" />
-                <span className="ml-1 text-sm text-gray-600">{material.rating}</span>
-              </div>
-              <div className="flex items-center text-gray-500">
-                <Download className="h-5 w-5" />
-                <span className="ml-1 text-sm">{material.downloads}</span>
-              </div>
-            </div>
-            
-            <button className="flex items-center space-x-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-              <Download className="h-4 w-4" />
-              <span>Download</span>
-            </button>
+        ) : (
+          <div className="mt-7 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+            <FileSearch className="mx-auto h-10 w-10 text-slate-400" />
+            <h2 className="mt-4 text-lg font-bold text-slate-800">No syllabus files yet</h2>
+            <p className="mt-1 text-sm text-slate-500">New syllabus documents will appear here once they are published.</p>
           </div>
-        </div>
-       ))}
-    </div>
-  )
+        )}
+      </div>
+    </section>
+  );
 }
-
-export default Home
