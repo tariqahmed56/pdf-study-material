@@ -12,33 +12,47 @@ export default function BookMark({ pdfId }) {
   const [saved, setSaved] = useState(false);
 
   const handleBookmark = async () => {
-    if (loading) return;
+    if (loading || saving || saved) return;
     if (!user) {
       toast.info("Sign in to save favorites.");
       return;
     }
-    if (saving || saved) return;
 
     setSaving(true);
-    const { error } = await supabase
-      .from("book_marks")
-      .upsert({ pdf_id: pdfId, user_id: user.id }, { onConflict: "pdf_id,user_id", ignoreDuplicates: true });
+    try {
+      // Check before inserting so this works even when the table has no
+      // composite unique constraint configured for upsert.
+      const { data: existing, error: lookupError } = await supabase
+        .from("book_marks")
+        .select("id")
+        .eq("pdf_id", pdfId)
+        .eq("user_id", user.id)
+        .maybeSingle();
 
-    if (error) {
+      if (lookupError) throw lookupError;
+
+      if (!existing) {
+        const { error: insertError } = await supabase
+          .from("book_marks")
+          .insert({ pdf_id: pdfId, user_id: user.id });
+        if (insertError) throw insertError;
+      }
+
+      setSaved(true);
+      toast.success(existing ? "Already in your favorites." : "Added to favorites.");
+    } catch (error) {
       console.error("Bookmark failed:", error);
       toast.error("Could not save this favorite.");
-    } else {
-      setSaved(true);
-      toast.success("Added to favorites.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   return (
     <button
       type="button"
       onClick={handleBookmark}
-      disabled={loading || saving}
+      disabled={loading || saving || saved}
       aria-label={saved ? "Saved to favorites" : "Add to favorites"}
       title={saved ? "Saved" : "Add to favorites"}
       className="absolute right-4 top-4 rounded-full p-2 text-indigo-600 transition hover:bg-indigo-50 disabled:opacity-50"
