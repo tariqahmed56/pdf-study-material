@@ -5,11 +5,12 @@ import Filters from "@/components/Filters";
 import MaterialCard from "@/components/MaterialCard";
 import { Exams, Grades } from "@/constants";
 import { FileSearch } from "lucide-react";
+import DataLoadError from "@/components/DataLoadError";
 
 export default async function PastPapersPage({ searchParams }) {
   const params = await searchParams;
   const className = params?.classes?.trim() || "";
-  const materials = await fetchMaterials("past-papers", { className });
+  const { data: materials, error: loadError } = await fetchMaterials("past-papers", { className });
 
   return (
     <section className="section">
@@ -18,7 +19,9 @@ export default async function PastPapersPage({ searchParams }) {
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Past papers</h1>
         <p className="mt-2 max-w-2xl text-base text-slate-500">Browse previous exam papers and use them to understand the format and test your preparation.</p>
         <Filters Grades={Grades} Exams={Exams} showSubjectFilter={false} />
-        {materials.length ? (
+        {loadError ? (
+          <DataLoadError title="Past papers are temporarily unavailable" />
+        ) : materials.length ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {materials.map((pdf) => <MaterialCard data={pdf} key={pdf.id} />)}
           </div>
